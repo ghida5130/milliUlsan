@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import styled from "styled-components";
 import Glass from "../../../atoms/glass/glass";
 
@@ -12,7 +12,25 @@ const getSecondsToday = (): number => {
 
 // Clock Component
 const ClockGlass: React.FC = () => {
-    useEffect(() => {
+    return (
+        <Glass>
+            <ClockContent />
+        </Glass>
+    );
+};
+
+const ClockContent: React.FC = () => {
+    const minuteRef = useRef<HTMLDivElement>(null);
+    const hourRef = useRef<HTMLDivElement>(null);
+
+    useLayoutEffect(() => {
+        const setTime = (left: number, hand: "minute" | "hour") => {
+            const handElement = { minute: minuteRef.current, hour: hourRef.current }[hand];
+            if (handElement) {
+                handElement.style.animationDelay = `${left * -1}s`;
+            }
+        };
+
         const currentSec = getSecondsToday();
 
         // const seconds = (currentSec / 60) % 1;
@@ -24,28 +42,19 @@ const ClockGlass: React.FC = () => {
         setTime(43200 * hours, "hour");
     }, []);
 
-    const setTime = (left: number, hand: string) => {
-        const handElement = document.querySelector(`.clock__${hand}`) as HTMLElement;
-        if (handElement) {
-            handElement.style.animationDelay = `${left * -1}s`;
-        }
-    };
-
     return (
         <>
-            <Glass>
-                <style>{keyframes}</style>
-                <ClockContainer>
-                    {/* <ClockHand $handType="second" className="clock__second" /> */}
-                    <ClockHand $handType="minute" className="clock__minute" />
-                    <ClockHand $handType="hour" className="clock__hour" />
-                    <ClockAxis />
+            <style>{keyframes}</style>
+            <ClockContainer>
+                {/* <ClockHand $handType="second" className="clock__second" /> */}
+                <ClockHand ref={minuteRef} $handType="minute" className="clock__minute" />
+                <ClockHand ref={hourRef} $handType="hour" className="clock__hour" />
+                <ClockAxis />
 
-                    {Array.from({ length: 60 }).map((_, idx) => (
-                        <ClockIndicator key={`clockIndicator ${idx}`} $index={idx + 1} />
-                    ))}
-                </ClockContainer>
-            </Glass>
+                {Array.from({ length: 60 }).map((_, idx) => (
+                    <ClockIndicator key={`clockIndicator ${idx}`} $index={idx + 1} />
+                ))}
+            </ClockContainer>
         </>
     );
 };
