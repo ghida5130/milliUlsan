@@ -13,31 +13,33 @@ interface fetchData {
 }
 
 export default function ForecastGlass({ title, data }: ForecastGlassProps): JSX.Element {
-    const arr = Array.from({ length: 10 }, (_, i) => i + 1);
+    // 예보가 10개보다 적거나 비어 있어도 받은 만큼만 표시
+    const forecasts = Array.isArray(data) ? data.filter((item) => item.category === "TMP").slice(0, 10) : [];
+
     return (
         <>
             <Glass row="2">
                 <Area>
                     <Text.S3 style={{ height: "25%" }}>{title}</Text.S3>
-                    <ForecastArea>
-                        <InnerArea />
-                        {arr.map((_, idx) => {
-                            const dataDate = data[idx * 3].fcstDate.slice(-2);
-                            const dataTime = data[idx * 3].fcstTime.slice(0, 2);
-                            const dataTemp = data[idx * 3].fcstValue;
-
-                            return (
-                                <Forecast key={idx}>
+                    {forecasts.length === 0 ? (
+                        <EmptyArea>
+                            <Text.S2>표시할 예보가 없습니다</Text.S2>
+                        </EmptyArea>
+                    ) : (
+                        <ForecastArea>
+                            <InnerArea />
+                            {forecasts.map(({ fcstDate, fcstTime, fcstValue }) => (
+                                <Forecast key={fcstDate + fcstTime}>
                                     <Text.S1 fontWeight="600">
-                                        {dataDate}일 {dataTime}시
+                                        {fcstDate.slice(-2)}일 {fcstTime.slice(0, 2)}시
                                     </Text.S1>
                                     <Image src="/images/themeModeIcon/light.svg" alt="" width="45px"></Image>
-                                    <Text.S4 fontWeight="600">{dataTemp}°</Text.S4>
+                                    <Text.S4 fontWeight="600">{fcstValue}°</Text.S4>
                                 </Forecast>
-                            );
-                        })}
-                        <InnerArea />
-                    </ForecastArea>
+                            ))}
+                            <InnerArea />
+                        </ForecastArea>
+                    )}
                 </Area>
             </Glass>
         </>
@@ -84,6 +86,14 @@ const ForecastArea = styled.div`
     &::-webkit-scrollbar {
         display: none;
     }
+`;
+
+const EmptyArea = styled.div`
+    height: 75%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-top: 1px solid grey;
 `;
 
 const InnerArea = styled.div`
